@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>受講コース 料金シミュレーター</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg: #F7F7FA;
+      --surface: #FFFFFF;
+      --surface2: #F0F0F6;
+      --border: #E2E2EC;
+      --border-light: #EBEBF5;
+      --text-primary: #18181F;
+      --text-secondary: #5A5A72;
+      --text-tertiary: #9898B0;
+      --purple: #6355D8;
+      --purple-light: #EAE8FC;
+      --purple-dark: #4A3EAA;
+      --green: #0E7B5E;
+      --green-light: #DCF4EC;
+      --green-dark: #085A44;
+      --red: #B22D2D;
+      --red-light: #FAECEC;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100dvh;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* ── Header ── */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-light);
+      padding: 20px 20px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-eyebrow {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .header-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    /* ── Layout ── */
+    .content {
+      padding: 20px 16px 40px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* ── Section ── */
+    .section {
+      margin-bottom: 8px;
+    }
+
+    .step-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--purple);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .step-note {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-tertiary);
+      margin-left: 2px;
+    }
+
+    /* ── Divider ── */
+    .divider {
+      height: 1px;
+      background: var(--border-light);
+      margin: 20px 0;
+    }
+
+    /* ── Course Cards ── */
+    .card-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .course-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.12s, transform 0.1s;
+      user-select: none;
+      -webkit-user-select: none;
+      min-height: 60px;
+    }
+
+    .course-card:active {
+      transform: scale(0.985);
+    }
+
+    .course-card.selected {
+      border: 2px solid var(--purple);
+      background: var(--purple-light);
+    }
+
+    .card-left {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-name {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .card-detail {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .card-price {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--purple);
+      white-space: nowrap;
+      margin-left: 12px;
+      text-align: right;
+    }
+
+    .card-price .unit {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-tertiary);
+    }
+
+    .course-card.selected .card-price {
+      color: var(--purple-dark);
+    }
+
+    .set-only-tag {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      background: var(--surface2);
+      border-radius: 4px;
+      padding: 3px 7px;
+      margin-left: 10px;
+      white-space: nowrap;
+    }
+
+    /* ── Private Lesson (info only) ── */
+    .private-note {
+      background: var(--surface);
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 60px;
+    }
+
+    .private-note .pn-name {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .private-note .pn-detail {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .consult-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--purple);
+      background: var(--purple-light);
+      border-radius: 6px;
+      padding: 6px 11px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ── Waiver Card ── */
+    .waiver-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.12s, transform 0.1s;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .waiver-card:active {
+      transform: scale(0.985);
+    }
+
+    .waiver-card.checked {
+      border: 2px solid var(--green);
+      background: var(--green-light);
+    }
+
+    .checkbox {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .waiver-card.checked .checkbox {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .checkmark {
+      display: none;
+      width: 13px;
+      height: 13px;
+    }
+
+    .waiver-card.checked .checkmark {
+      display: block;
+    }
+
+    .waiver-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .waiver-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .waiver-card.checked .waiver-title { color: var(--green-dark); }
+    .waiver-card.checked .waiver-desc  { color: var(--green); }
+
+    /* ── Result ── */
+    .result-wrap {
+      margin-top: 0;
+    }
+
+    .result-section-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 32px 20px;
+      text-align: center;
+      color: var(--text-tertiary);
+      font-size: 14px;
+      border: 1px dashed var(--border);
+    }
+
+    .info-state {
+      background: #FFF8E6;
+      border: 1px solid #F0D48A;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 13px;
+      color: #7A5800;
+      line-height: 1.6;
+    }
+
+    .result-box {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      overflow: hidden;
+    }
+
+    .result-inner {
+      padding: 16px;
+    }
+
+    .set-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--green-light);
+      color: var(--green-dark);
+      margin-bottom: 10px;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+      gap: 8px;
+    }
+
+    .result-row .label { flex: 1; min-width: 0; }
+    .result-row .amount { white-space: nowrap; color: var(--text-primary); font-size: 14px; }
+    .strike { text-decoration: line-through; color: var(--text-tertiary); }
+
+    .discount-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      font-size: 13px;
+      color: var(--green);
+      gap: 8px;
+    }
+
+    .discount-row .d-amount {
+      font-weight: 700;
+      color: var(--green);
+      white-space: nowrap;
+    }
+
+    .subtotal-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      font-size: 13px;
+      gap: 8px;
+    }
+
+    .subtotal-row .s-label { color: var(--text-secondary); }
+    .subtotal-row .s-amount { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+
+    .separator {
+      height: 1px;
+      background: var(--border-light);
+      margin: 4px 0;
+    }
+
+    .monthly-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0 2px;
+      gap: 8px;
+    }
+
+    .monthly-label { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .monthly-amount { font-size: 24px; font-weight: 700; color: var(--purple); white-space: nowrap; }
+
+    /* ── First Month Box ── */
+    .enrollment-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--border-light);
+    }
+
+    .enrollment-row .e-strike {
+      text-decoration: line-through;
+      color: var(--green);
+      font-weight: 500;
+    }
+
+    .enrollment-row .e-free {
+      font-weight: 700;
+      color: var(--green);
+      font-size: 13px;
+    }
+
+    .first-month-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+    }
+
+    .first-month-bar.has-fee { background: var(--red-light); }
+    .first-month-bar.no-fee  { background: var(--green-light); }
+
+    .fm-left {}
+    .fm-label { font-size: 13px; font-weight: 700; }
+    .fm-sub   { font-size: 11px; margin-top: 3px; }
+    .fm-amount { font-size: 28px; font-weight: 700; white-space: nowrap; }
+
+    .first-month-bar.has-fee .fm-label,
+    .first-month-bar.has-fee .fm-sub,
+    .first-month-bar.has-fee .fm-amount { color: var(--red); }
+
+    .first-month-bar.no-fee .fm-label,
+    .first-month-bar.no-fee .fm-sub,
+    .first-month-bar.no-fee .fm-amount  { color: var(--green-dark); }
+
+    /* ── Reset ── */
+    .reset-btn {
+      display: block;
+      width: 100%;
+      margin-top: 16px;
+      padding: 13px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.12s;
+    }
+
+    .reset-btn:active { background: var(--surface2); }
+
+    /* ── Responsive tweak for larger phones ── */
+    @media (min-width: 390px) {
+      .header-title { font-size: 22px; }
+      .card-name    { font-size: 15px; }
+      .fm-amount    { font-size: 30px; }
+    }
+
+    /* ── Reduced motion ── */
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <p class="header-eyebrow">月額料金シミュレーター</p>
+  <h1 class="header-title">受講コースを選ぶ</h1>
+</header>
+
+<main class="content">
+
+  <!-- Step 1: Dance -->
+  <section class="section" aria-labelledby="dance-label">
+    <div class="step-label">
+      <span class="step-num" aria-hidden="true">1</span>
+      <span class="step-text" id="dance-label">ダンス <span class="step-note">（任意）</span></span>
+    </div>
+    <div class="card-grid" id="dance-grid" role="group" aria-label="ダンスコース選択"></div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Step 2: Vocal -->
+  <section class="section" aria-labelledby="vocal-label">
+    <div class="step-label">
+      <span class="step-num" aria-hidden="true">2</span>
+      <span class="step-text" id="vocal-label">ボーカル <span class="step-note">（任意）</span></span>
+    </div>
+    <div class="card-grid" id="vocal-grid" role="group" aria-label="ボーカルコース選択"></div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Private Lesson (info only, not calculated) -->
+  <section class="section" aria-labelledby="private-label">
+    <div class="step-label">
+      <span class="step-text" id="private-label">個人レッスン</span>
+    </div>
+    <div class="private-note">
+      <div>
+        <div class="pn-name">個人レッスン</div>
+        <div class="pn-detail">1回60分・回数は週1回から</div>
+      </div>
+      <span class="consult-tag">要相談</span>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Step 3: Waiver -->
+  <section class="section" aria-labelledby="waiver-label">
+    <div class="step-label">
+      <span class="step-num" aria-hidden="true">3</span>
+      <span class="step-text" id="waiver-label">入会金について</span>
+    </div>
+    <div class="waiver-card" id="waiver-card" role="checkbox" aria-checked="false" tabindex="0"
+         onclick="toggleWaiver()" onkeydown="if(event.key==='Enter'||event.key===' ')toggleWaiver()">
+      <div class="checkbox" aria-hidden="true">
+        <svg class="checkmark" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M2 6.5L5.2 10L11 3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="waiver-title">入会金免除に該当する</div>
+        <div class="waiver-desc">既存の受講生・担当講師からの紹介</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Result -->
+  <section class="result-wrap" aria-labelledby="result-label">
+    <div class="step-label">
+      <span class="step-num" style="background:var(--text-tertiary);font-size:9px" aria-hidden="true">●●●</span>
+      <span class="result-section-label" id="result-label">料金の目安</span>
+    </div>
+    <div id="result-content">
+      <div class="empty-state">コースを選択してください</div>
+    </div>
+  </section>
+
+  <button class="reset-btn" onclick="resetAll()">選択をリセット</button>
+
+</main>
+
+<script>
+  const danceOptions = [
+    { id:'d1', name:'ダンス 週1回', detail:'月4回・1回90分', price:null, setOnly:true },
+    { id:'d2', name:'ダンス 週2回', detail:'月8回・1回90分', price:28000, setOnly:false },
+    { id:'d3', name:'ダンス 週3回', detail:'月8回・1回90分', price:36000, setOnly:false },
+    { id:'d4', name:'ダンス 週4回', detail:'月8回・1回90分', price:42000, setOnly:false },
+  ];
+  const vocalOptions = [
+    { id:'vp', name:'ボーカル PERSONAL',    detail:'月4回・1回30分', price:28000 },
+    { id:'vm', name:'ボーカル MAN to MAN', detail:'月4回・1回60分', price:48000 },
+  ];
+  const comboMap = {
+    'vp+d1':{price:42000},'vp+d2':{price:54000},'vp+d3':{price:61000},'vp+d4':{price:66000},
+    'vm+d1':{price:62000},'vm+d2':{price:74000},'vm+d3':{price:81000},'vm+d4':{price:86000},
+  };
+
+  let selectedDance = null;
+  let selectedVocal = null;
+  let waiverChecked = false;
+  const ENROLLMENT  = 10000;
+
+  function fmt(n) { return '¥' + n.toLocaleString('ja-JP'); }
+
+  /* ── Build cards ── */
+  function buildCards(containerId, items, type) {
+    const container = document.getElementById(containerId);
+    items.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'course-card';
+      card.id = 'card-' + item.id;
+      card.setAttribute('role', 'radio');
+      card.setAttribute('aria-checked', 'false');
+      card.setAttribute('tabindex', '0');
+
+      const priceHtml = item.setOnly
+        ? `<span class="set-only-tag">セット専用</span>`
+        : `<div class="card-price" id="price-${item.id}">${fmt(item.price)}<span class="unit"> 税抜</span></div>`;
+
+      card.innerHTML = `
+        <div class="card-left">
+          <div class="card-name">${item.name}</div>
+          <div class="card-detail">${item.detail}</div>
+        </div>
+        ${priceHtml}
+      `;
+      card.addEventListener('click', () => toggleSelect(item, type));
+      card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') toggleSelect(item, type);
+      });
+      container.appendChild(card);
+    });
+  }
+
+  /* ── Toggle selection ── */
+  function toggleSelect(item, type) {
+    const prev = type === 'dance' ? selectedDance : selectedVocal;
+
+    if (prev && prev.id === item.id) {
+      if (type === 'dance') selectedDance = null;
+      else selectedVocal = null;
+      setCardState(item, false);
+    } else {
+      if (prev) setCardState(prev, false);
+      if (type === 'dance') selectedDance = item;
+      else selectedVocal = item;
+      setCardState(item, true);
+    }
+    updateResult();
+  }
+
+  function setCardState(item, selected) {
+    const card = document.getElementById('card-' + item.id);
+    if (!card) return;
+    card.classList.toggle('selected', selected);
+    card.setAttribute('aria-checked', selected ? 'true' : 'false');
+  }
+
+  /* ── Waiver toggle ── */
+  function toggleWaiver() {
+    waiverChecked = !waiverChecked;
+    const card = document.getElementById('waiver-card');
+    card.classList.toggle('checked', waiverChecked);
+    card.setAttribute('aria-checked', waiverChecked ? 'true' : 'false');
+    updateResult();
+  }
+
+  /* ── Reset ── */
+  function resetAll() {
+    if (selectedDance) { setCardState(selectedDance, false); selectedDance = null; }
+    if (selectedVocal) { setCardState(selectedVocal, false); selectedVocal = null; }
+    if (waiverChecked) toggleWaiver();
+    updateResult();
+  }
+
+  /* ── Render result ── */
+  function updateResult() {
+    const rc = document.getElementById('result-content');
+
+    if (!selectedDance && !selectedVocal) {
+      rc.innerHTML = '<div class="empty-state">コースを選択してください</div>';
+      return;
+    }
+
+    if (selectedDance && selectedDance.setOnly && !selectedVocal) {
+      rc.innerHTML = '<div class="info-state">ダンス週1回はボーカルとのセット受講専用のコースです。ボーカルコースも選択してください。</div>';
+      return;
+    }
+
+    let coursePrice = 0, normalTotal = 0, discountAmt = 0;
+    let isCombo = false, isWeek1Combo = false;
+
+    if (selectedVocal && selectedDance) {
+      const key = selectedVocal.id + '+' + selectedDance.id;
+      const combo = comboMap[key];
+      if (combo) {
+        coursePrice = combo.price;
+        if (!selectedDance.setOnly) {
+          normalTotal = selectedVocal.price + selectedDance.price;
+          discountAmt = normalTotal - coursePrice;
+          isCombo     = true;
+        } else {
+          isWeek1Combo = true;
+        }
+      }
+    } else if (selectedDance && !selectedDance.setOnly) {
+      coursePrice = selectedDance.price;
+    } else if (selectedVocal) {
+      coursePrice = selectedVocal.price;
+    }
+
+    const basePrice = coursePrice;
+
+    const tax        = Math.round(basePrice * 0.1);
+    const withTax    = basePrice + tax;
+    const enrollFee  = waiverChecked ? 0 : ENROLLMENT;
+    const firstTotal = withTax + enrollFee;
+
+    let inner = '';
+
+    /* ── コース行 ── */
+    if (selectedVocal && selectedDance) {
+      inner += `<div class="set-badge">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M6 1L7.5 4.5H11L8.3 6.8L9.3 10.5L6 8.4L2.7 10.5L3.7 6.8L1 4.5H4.5L6 1Z" fill="currentColor"/>
+        </svg>
+        セット割引適用
+      </div>`;
+      inner += `<div class="result-row"><span class="label">${selectedVocal.name}</span><span class="amount">${fmt(selectedVocal.price)}<span style="font-size:11px;color:var(--text-tertiary)"> 税抜</span></span></div>`;
+    }
+
+    if (isCombo) {
+      inner += `<div class="result-row"><span class="label">${selectedDance.name}</span><span class="amount">${fmt(selectedDance.price)}<span style="font-size:11px;color:var(--text-tertiary)"> 税抜</span></span></div>`;
+      inner += `<div class="result-row"><span class="label" style="color:var(--text-tertiary)">単体合算</span><span class="amount strike">${fmt(normalTotal)}</span></div>`;
+      inner += `<div class="discount-row"><span>セット割引</span><span class="d-amount">- ${fmt(discountAmt)}</span></div>`;
+      inner += `<div class="separator"></div>`;
+      inner += `<div class="subtotal-row"><span class="s-label">割引後（税抜）</span><span class="s-amount">${fmt(coursePrice)}</span></div>`;
+    } else if (isWeek1Combo) {
+      inner += `<div class="result-row"><span class="label">${selectedDance.name}（セット）</span><span class="amount" style="color:var(--text-tertiary)">―</span></div>`;
+      inner += `<div class="separator"></div>`;
+      inner += `<div class="subtotal-row"><span class="s-label">セット価格（税抜）</span><span class="s-amount">${fmt(coursePrice)}</span></div>`;
+    } else {
+      if (selectedDance) inner += `<div class="result-row"><span class="label">${selectedDance.name}</span><span class="amount">${fmt(selectedDance.price)}<span style="font-size:11px;color:var(--text-tertiary)"> 税抜</span></span></div>`;
+      if (selectedVocal) inner += `<div class="result-row"><span class="label">${selectedVocal.name}</span><span class="amount">${fmt(selectedVocal.price)}<span style="font-size:11px;color:var(--text-tertiary)"> 税抜</span></span></div>`;
+    }
+
+    inner += `<div class="separator"></div>`;
+    inner += `<div class="result-row"><span class="label">消費税（10%）</span><span class="amount">${fmt(tax)}</span></div>`;
+    inner += `<div class="monthly-row"><span class="monthly-label">月額合計</span><span class="monthly-amount">${fmt(withTax)}</span></div>`;
+
+    /* enrollment row */
+    const enrollHtml = waiverChecked
+      ? `<div class="enrollment-row"><span>入会金</span><span><span class="e-strike">${fmt(ENROLLMENT)}</span>&nbsp;<span class="e-free">免除</span></span></div>`
+      : `<div class="enrollment-row"><span>入会金（初回のみ・税込）</span><span>${fmt(ENROLLMENT)}</span></div>`;
+
+    const barClass = waiverChecked ? 'no-fee' : 'has-fee';
+    const subText  = waiverChecked ? '入会金免除が適用されます' : '月額 + 入会金（税込）';
+
+    const firstHtml = `
+      <div class="first-month-bar ${barClass}">
+        <div class="fm-left">
+          <div class="fm-label">初回のお支払い金額</div>
+          <div class="fm-sub">${subText}</div>
+        </div>
+        <div class="fm-amount">${fmt(firstTotal)}</div>
+      </div>`;
+
+    rc.innerHTML = `<div class="result-box"><div class="result-inner">${inner}</div>${enrollHtml}${firstHtml}</div>`;
+  }
+
+  buildCards('dance-grid', danceOptions, 'dance');
+  buildCards('vocal-grid', vocalOptions, 'vocal');
+  updateResult();
+</script>
+</body>
+</html>
